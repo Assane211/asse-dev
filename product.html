@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nom du Produit - FashionShop</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation (identique à index.html) -->
+    <header>
+        <!-- Copier la navigation depuis index.html -->
+    </header>
+
+    <main class="product-detail-container">
+        <div class="breadcrumb">
+            <a href="index.html">Accueil</a> / 
+            <a href="#" id="category-link">Catégorie</a> / 
+            <span id="product-name-breadcrumb">Produit</span>
+        </div>
+
+        <div class="product-detail">
+            <div class="product-gallery">
+                <div class="main-image">
+                    <img id="main-product-image" src="" alt="">
+                </div>
+                <div class="thumbnail-images">
+                    <!-- Miniatures dynamiques -->
+                </div>
+            </div>
+
+            <div class="product-info-detail">
+                <h1 id="detail-product-title"></h1>
+                <div class="product-price-large" id="detail-product-price"></div>
+                <div class="product-rating">
+                    <span class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </span>
+                    <span class="reviews">(24 avis)</span>
+                </div>
+                
+                <div class="product-description-detail">
+                    <p id="detail-product-description"></p>
+                </div>
+
+                <div class="product-options">
+                    <div class="option-group">
+                        <label>Taille:</label>
+                        <div class="size-options">
+                            <button class="size-option">XS</button>
+                            <button class="size-option active">S</button>
+                            <button class="size-option">M</button>
+                            <button class="size-option">L</button>
+                            <button class="size-option">XL</button>
+                        </div>
+                    </div>
+
+                    <div class="option-group">
+                        <label>Couleur:</label>
+                        <div class="color-options">
+                            <button class="color-option" style="background-color: #000;"></button>
+                            <button class="color-option" style="background-color: #fff; border: 1px solid #ddd;"></button>
+                            <button class="color-option" style="background-color: #ff6b6b;"></button>
+                            <button class="color-option" style="background-color: #4ecdc4;"></button>
+                        </div>
+                    </div>
+
+                    <div class="option-group">
+                        <label>Quantité:</label>
+                        <div class="quantity-selector">
+                            <button class="quantity-minus">-</button>
+                            <input type="number" class="quantity-input" value="1" min="1">
+                            <button class="quantity-plus">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="add-to-cart-btn">
+                        <i class="fas fa-shopping-cart"></i> Ajouter au panier
+                    </button>
+                    <button class="whatsapp-order-btn">
+                        <i class="fab fa-whatsapp"></i> Commander maintenant
+                    </button>
+                </div>
+
+                <div class="product-meta">
+                    <p><i class="fas fa-truck"></i> Livraison gratuite à partir de €50</p>
+                    <p><i class="fas fa-undo"></i> Retours gratuits sous 30 jours</p>
+                    <p><i class="fas fa-shield-alt"></i> Paiement sécurisé</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section avis clients -->
+        <section class="reviews-section">
+            <h2>Avis Clients</h2>
+            <div class="reviews-container">
+                <div class="review">
+                    <div class="review-header">
+                        <div class="reviewer-name">Marie L.</div>
+                        <div class="review-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="review-text">"Très bon produit, qualité excellente. Je recommande !"</p>
+                    <div class="review-date">15 mars 2024</div>
+                </div>
+                <!-- Plus d'avis -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer (identique à index.html) -->
+
+    <script src="product.js"></script>
+</body>
+</html>

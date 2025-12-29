@@ -1,0 +1,440 @@
+// ============================================
+// GESTION DU PANIER
+// ============================================
+
+class Cart {
+    constructor() {
+        this.items = JSON.parse(localStorage.getItem('cart')) || [];
+        this.init();
+    }
+    
+    init() {
+        this.updateCartCount();
+        this.loadCartItems();
+    }
+    
+    addItem(product) {
+        const existingItem = this.items.find(item => 
+            item.id === product.id && 
+            item.size === product.size && 
+            item.color === product.color
+        );
+        
+        if (existingItem) {
+            existingItem.quantity += product.quantity;
+        } else {
+            this.items.push({
+                ...product,
+                id: Date.now().toString() // ID unique
+            });
+        }
+        
+        this.save();
+        this.updateCartCount();
+        this.loadCartItems();
+    }
+    
+    removeItem(itemId) {
+        this.items = this.items.filter(item => item.id !== itemId);
+        this.save();
+        this.updateCartCount();
+        this.loadCartItems();
+    }
+    
+    updateQuantity(itemId, newQuantity) {
+        const item = this.items.find(item => item.id === itemId);
+        if (item) {
+            item.quantity = newQuantity;
+            this.save();
+            this.loadCartItems();
+        }
+    }
+    
+    getTotal() {
+        return this.items.reduce((total, item) => {
+            return total + (parseFloat(item.price.replace('€', '')) * item.quantity);
+        }, 0);
+    }
+    
+    save() {
+        localStorage.setItem('cart', JSON.stringify(this.items));
+    }
+    
+    updateCartCount() {
+        const totalItems = this.items.reduce((sum, item) => sum + item.quantity, 0);
+        document.querySelector('.cart-count').textContent = totalItems;
+    }
+    
+    loadCartItems() {
+        const cartItemsContainer = document.querySelector('.cart-items');
+        const cartTotalElement = document.getElementById('cart-total-price');
+        
+        if (!cartItemsContainer) return;
+        
+        if (this.items.length === 0) {
+            cartItemsContainer.innerHTML = '<p class="empty-cart">Votre panier est vide</p>';
+            cartTotalElement.textContent = '€0.00';
+            return;
+        }
+        
+        cartItemsContainer.innerHTML = this.items.map(item => `
+            <div class="cart-item" data-id="${item.id}">
+                <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                <div class="cart-item-info">
+                    <div class="cart-item-title">${item.name}</div>
+                    <div class="cart-item-price">${item.price}</div>
+                    ${item.size ? `<div>Taille: ${item.size}</div>` : ''}
+                    ${item.color ? `<div>Couleur: ${item.color}</div>` : ''}
+                    <div class="cart-item-quantity">
+                        <button class="quantity-btn minus">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="quantity-btn plus">+</button>
+                    </div>
+                </div>
+                <button class="remove-item">&times;</button>
+            </div>
+        `).join('');
+        
+        cartTotalElement.textContent = `€${this.getTotal().toFixed(2)}`;
+        
+        // Ajouter les événements
+        document.querySelectorAll('.remove-item').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const itemId = e.target.closest('.cart-item').dataset.id;
+                this.removeItem(itemId);
+            });
+        });
+        
+        document.querySelectorAll('.quantity-btn.minus').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const itemId = e.target.closest('.cart-item').dataset.id;
+                const item = this.items.find(item => item.id === itemId);
+                if (item && item.quantity > 1) {
+                    this.updateQuantity(itemId, item.quantity - 1);
+                } else {
+                    this.removeItem(itemId);
+                }
+            });
+        });
+        
+        document.querySelectorAll('.quantity-btn.plus').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const itemId = e.target.closest('.cart-item').dataset.id;
+                const item = this.items.find(item => item.id === itemId);
+                if (item) {
+                    this.updateQuantity(itemId, item.quantity + 1);
+                }
+            });
+        });
+    }
+}
+
+// ============================================
+// GESTION DES PRODUITS
+// ============================================
+
+class ProductManager {
+    constructor() {
+        this.products = JSON.parse(localStorage.getItem('products')) || [
+            {
+                id: '1',
+                name: 'Chemise Slim Fit',
+                description: 'Chemise en coton 100% premium',
+                price: '€49.99',
+                image: 'images/chemise-homme.jpg',
+                category: 'hommes'
+            },
+            {
+                id: '2',
+                name: 'Robe d\'Été Florale',
+                description: 'Robe légère en lin naturel',
+                price: '€69.99',
+                image: 'images/robe-femme.jpg',
+                category: 'femmes'
+            },
+            {
+                id: '3',
+                name: 'T-shirt Super Héros',
+                description: 'T-shirt 100% coton pour enfants',
+                price: '€19.99',
+                image: 'images/tshirt-enfant.jpg',
+                category: 'enfants'
+            }
+        ];
+    }
+    
+    addProduct(productData) {
+        const newProduct = {
+            id: Date.now().toString(),
+            ...productData
+        };
+        
+        this.products.push(newProduct);
+        this.save();
+        this.displayProducts();
+        return newProduct;
+    }
+    
+    save() {
+        localStorage.setItem('products', JSON.stringify(this.products));
+    }
+    
+    displayProducts() {
+        const productsGrid = document.querySelector('.products-grid');
+        if (!productsGrid) return;
+        
+        productsGrid.innerHTML = this.products.map(product => `
+            <div class="product-card" data-category="${product.category}">
+                <div class="product-image">
+                    <img src="${product.image}" alt="${product.name}">
+                    <div class="product-overlay">
+                        <button class="quick-view">Vue rapide</button>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">${product.name}</h3>
+                    <p class="product-description">${product.description}</p>
+                    <div class="product-price">${product.price}</div>
+                    <button class="order-btn" data-product='${JSON.stringify(product)}'>
+                        <i class="fab fa-whatsapp"></i> Commander sur WhatsApp
+                    </button>
+                    <button class="add-to-cart-mini" data-product='${JSON.stringify(product)}'>
+                        <i class="fas fa-cart-plus"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+        
+        this.initProductEvents();
+    }
+    
+    initProductEvents() {
+        // Événements pour les boutons WhatsApp
+        document.querySelectorAll('.order-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const productData = JSON.parse(e.target.dataset.product || e.target.closest('.order-btn').dataset.product);
+                this.openWhatsApp(productData);
+            });
+        });
+        
+        // Événements pour ajouter au panier
+        document.querySelectorAll('.add-to-cart-mini').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const productData = JSON.parse(e.target.closest('.add-to-cart-mini').dataset.product);
+                cart.addItem({
+                    ...productData,
+                    quantity: 1
+                });
+                alert('Produit ajouté au panier!');
+            });
+        });
+    }
+    
+    openWhatsApp(productData) {
+        const phoneNumber = "+33612345678"; // Remplacer par votre numéro
+        const message = `Bonjour! Je souhaite commander le produit suivant:\n\n📦 Produit: ${productData.name}\n💰 Prix: ${productData.price}\n📝 Description: ${productData.description}\n\nPouvez-vous m'aider avec la commande?`;
+        const encodedMessage = encodeURIComponent(message);
+        window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, '_blank');
+    }
+}
+
+// ============================================
+// INITIALISATION
+// ============================================
+
+let cart, productManager;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialiser les classes
+    cart = new Cart();
+    productManager = new ProductManager();
+    
+    // Afficher les produits
+    productManager.displayProducts();
+    
+    // Initialiser le filtre des produits
+    initProductFilter();
+    
+    // Initialiser le panier
+    initCart();
+    
+    // Initialiser l'admin panel
+    initAdminPanel();
+    
+    // Initialiser le modal
+    initModal();
+});
+
+// ============================================
+// FONCTIONS D'INITIALISATION
+// ============================================
+
+function initProductFilter() {
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const productCards = document.querySelectorAll('.product-card');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            const filterValue = this.dataset.filter;
+            
+            productCards.forEach(card => {
+                if (filterValue === 'tous') {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = card.dataset.category === filterValue ? 'block' : 'none';
+                }
+            });
+        });
+    });
+}
+
+function initCart() {
+    const cartIcon = document.querySelector('.cart-icon');
+    const cartSidebar = document.querySelector('.cart-sidebar');
+    const closeCart = document.querySelector('.close-cart');
+    const checkoutBtn = document.querySelector('#checkout-whatsapp');
+    
+    if (cartIcon) {
+        cartIcon.addEventListener('click', () => {
+            cartSidebar.classList.add('open');
+            cart.loadCartItems();
+        });
+    }
+    
+    if (closeCart) {
+        closeCart.addEventListener('click', () => {
+            cartSidebar.classList.remove('open');
+        });
+    }
+    
+    if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.items.length === 0) {
+                alert('Votre panier est vide!');
+                return;
+            }
+            
+            const phoneNumber = "+33612345678"; // Remplacer par votre numéro
+            let message = "Bonjour! Je souhaite commander les produits suivants:\n\n";
+            
+            cart.items.forEach(item => {
+                message += `📦 ${item.name} x${item.quantity} - ${item.price}${item.size ? ` (Taille: ${item.size})` : ''}${item.color ? ` (Couleur: ${item.color})` : ''}\n`;
+            });
+            
+            message += `\n💰 Total: €${cart.getTotal().toFixed(2)}`;
+            message += `\n\nMerci de me contacter pour finaliser la commande!`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, '_blank');
+        });
+    }
+}
+
+function initAdminPanel() {
+    const adminAccessBtn = document.getElementById('admin-access');
+    const adminPanel = document.getElementById('admin-panel');
+    const productForm = document.getElementById('product-form');
+    
+    if (!adminAccessBtn) return;
+    
+    // Mot de passe simple pour l'accès admin
+    adminAccessBtn.addEventListener('click', () => {
+        const password = prompt('Entrez le mot de passe admin:');
+        if (password === 'admin123') { // Changez ce mot de passe
+            adminPanel.style.display = 'flex';
+        } else {
+            alert('Mot de passe incorrect!');
+        }
+    });
+    
+    if (productForm) {
+        productForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('product-name').value,
+                description: document.getElementById('product-description').value,
+                price: `€${parseFloat(document.getElementById('product-price').value).toFixed(2)}`,
+                image: document.getElementById('product-image').value,
+                category: document.getElementById('product-category').value
+            };
+            
+            productManager.addProduct(productData);
+            
+            // Réinitialiser le formulaire
+            productForm.reset();
+            alert('Produit ajouté avec succès!');
+        });
+    }
+}
+
+function initModal() {
+    const quickViewButtons = document.querySelectorAll('.quick-view');
+    const modalOverlay = document.querySelector('.modal-overlay');
+    const closeModal = document.querySelector('.close-modal');
+    
+    quickViewButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const productCard = this.closest('.product-card');
+            const productImage = productCard.querySelector('img').src;
+            const productTitle = productCard.querySelector('.product-title').textContent;
+            const productDescription = productCard.querySelector('.product-description').textContent;
+            const productPrice = productCard.querySelector('.product-price').textContent;
+            
+            const modalContent = document.querySelector('.modal-content');
+            modalContent.innerHTML = `
+                <div class="modal-product">
+                    <div class="modal-image">
+                        <img src="${productImage}" alt="${productTitle}">
+                    </div>
+                    <div class="modal-info">
+                        <h2>${productTitle}</h2>
+                        <p class="modal-description">${productDescription}</p>
+                        <div class="modal-price">${productPrice}</div>
+                        <button class="btn order-modal-btn" style="margin-top: 1rem;">
+                            <i class="fab fa-whatsapp"></i> Commander sur WhatsApp
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modalOverlay.style.display = 'flex';
+            
+            // Ajouter l'événement au bouton du modal
+            const modalOrderBtn = modalContent.querySelector('.order-modal-btn');
+            modalOrderBtn.addEventListener('click', () => {
+                const productData = {
+                    name: productTitle,
+                    price: productPrice,
+                    description: productDescription
+                };
+                productManager.openWhatsApp(productData);
+            });
+        });
+    });
+    
+    // Fermer le modal
+    if (closeModal) {
+        closeModal.addEventListener('click', () => {
+            modalOverlay.style.display = 'none';
+        });
+    }
+    
+    if (modalOverlay) {
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.style.display = 'none';
+            }
+        });
+    }
+    
+    // Fermer avec la touche Échap
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            modalOverlay.style.display = 'none';
+        }
+    });
+}

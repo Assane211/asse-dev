@@ -1,0 +1,5 @@
+# Protection du dossier admin
+AuthType Basic
+AuthName "Accès restreint"
+AuthUserFile /chemin/vers/.htpasswd
+Require valid-user
